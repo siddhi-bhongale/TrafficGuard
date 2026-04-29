@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrafficGuard System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #e94560;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #e94560;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: #c73652;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.success {
+            background: rgba(0, 255, 100, 0.1);
+            border: 1px solid rgba(0, 255, 100, 0.3);
+            color: #00ff64;
+            display: block;
+        }
+
+        .result.error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff4444;
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #e94560;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .fine-high { color: #ff4444; font-weight: bold; }
+        .fine-mid  { color: #ffaa00; font-weight: bold; }
+        .fine-zero { color: #00ff64; font-weight: bold; }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .badge-car    { background: #0f3460; color: #00aaff; }
+        .badge-bike   { background: #3d0f60; color: #dd00ff; }
+        .badge-truck  { background: #603b0f; color: #ffaa00; }
+        .badge-other  { background: #1a3d1a; color: #00ff64; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            color: #e94560;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚦 TrafficGuard System</h1>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Vehicles</h3>
+            <p id="totalVehicles">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Fines</h3>
+            <p id="totalFines">₹0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Violations</h3>
+            <p id="totalViolations">0</p>
+        </div>
+    </div>
+
+    <!-- Add Vehicle Form -->
+    <div class="card">
+        <h2>➕ Add Vehicle</h2>
+        <input type="text" id="vehicleNumber" placeholder="Vehicle Number (e.g. MH04AB1234)">
+        <select id="vehicleType">
+            <option value="">Select Vehicle Type</option>
+            <option value="Car">Car</option>
+            <option value="Bike">Bike</option>
+            <option value="Truck">Truck</option>
+            <option value="Bus">Bus</option>
+            <option value="Auto">Auto</option>
+        </select>
+        <input type="number" id="speed" placeholder="Speed (km/h)">
+        <button onclick="addVehicle()">🚗 Add Vehicle</button>
+        <div class="result" id="addResult"></div>
+    </div>
+
+    <!-- Vehicle List -->
+    <div class="card">
+        <h2>📋 All Vehicles</h2>
+        <button onclick="loadVehicles()"
+                style="margin-bottom:15px; width:auto; padding:8px 20px;">
+            🔄 Refresh
+        </button>
+        <div id="vehicleTable">
+            <div class="empty">Click Refresh to load vehicles</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = "http://localhost:8080/vehicles";
+
+    // Add Vehicle
+    function addVehicle() {
+        const vehicleNumber = document.getElementById("vehicleNumber").value.trim();
+        const vehicleType   = document.getElementById("vehicleType").value;
+        const speed         = parseFloat(document.getElementById("speed").value);
+        const resultDiv     = document.getElementById("addResult");
+
+        // Validation
+        if (!vehicleNumber || !vehicleType || isNaN(speed)) {
+            resultDiv.className = "result error";
+            resultDiv.innerHTML = "❌ Please fill all fields!";
+            return;
+        }
+
+        if (speed < 0 || speed > 300) {
+            resultDiv.className = "result error";
+            resultDiv.innerHTML = "❌ Please enter a valid speed!";
+            return;
+        }
+
+        const data = { vehicleNumber, vehicleType, speed };
+
+        fetch(`${API}/add`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        })
+            .then(res => res.json())
+            .then(response => {
+                resultDiv.className = "result success";
+                resultDiv.innerHTML = `
+                ✅ Vehicle Added Successfully!<br>
+                🚗 Number: ${response.vehicleNumber}<br>
+                ⚡ Speed: ${response.speed} km/h<br>
+                💰 Fine: ₹${response.fine}
+            `;
+                // Clear form
+                document.getElementById("vehicleNumber").value = "";
+                document.getElementById("vehicleType").value   = "";
+                document.getElementById("speed").value         = "";
+                // Reload table
+                loadVehicles();
+            })
+            .catch(error => {
+                resultDiv.className = "result error";
+                resultDiv.innerHTML = "❌ Error connecting to server! Make sure app is running.";
+            });
+    }
+
+    // Load All Vehicles
+    function loadVehicles() {
+        fetch(`${API}/all`)
+            .then(res => res.json())
+            .then(vehicles => {
+                updateStats(vehicles);
+
+                if (vehicles.length === 0) {
+                    document.getElementById("vehicleTable").innerHTML =
+                        '<div class="empty">No vehicles found. Add one above!</div>';
+                    return;
+                }
+
+                let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Vehicle Number</th>
+                            <th>Type</th>
+                            <th>Speed (km/h)</th>
+                            <th>Fine (₹)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+                vehicles.forEach((v, i) => {
+                    const fineClass = v.fine === 0 ? "fine-zero" :
+                        v.fine <= 500 ? "fine-mid" : "fine-high";
+                    const status    = v.fine === 0 ? "✅ Safe" :
+                        v.fine <= 500 ? "⚠️ Warning" : "🚨 Violation";
+                    const typeClass = v.vehicleType === "Car"   ? "badge-car"   :
+                        v.vehicleType === "Bike"  ? "badge-bike"  :
+                            v.vehicleType === "Truck" ? "badge-truck" : "badge-other";
+
+                    html += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${v.vehicleNumber}</td>
+                        <td><span class="badge ${typeClass}">${v.vehicleType}</span></td>
+                        <td>${v.speed}</td>
+                        <td class="${fineClass}">₹${v.fine}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+                });
+
+                html += `</tbody></table>`;
+                document.getElementById("vehicleTable").innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById("vehicleTable").innerHTML =
+                    '<div class="empty" style="color:#ff4444">❌ Cannot connect to server!</div>';
+            });
+    }
+
+    // Update Stats
+    function updateStats(vehicles) {
+        const total      = vehicles.length;
+        const totalFines = vehicles.reduce((sum, v) => sum + v.fine, 0);
+        const violations = vehicles.filter(v => v.fine > 0).length;
+
+        document.getElementById("totalVehicles").textContent  = total;
+        document.getElementById("totalFines").textContent     = "₹" + totalFines;
+        document.getElementById("totalViolations").textContent = violations;
+    }
+
+    // Auto load on page open
+    window.onload = loadVehicles;
+</script>
+
+</body>
+</html>
